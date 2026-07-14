@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const navigationItems = [
   {
     label: "Dashboard",
-    href: "/dashboard",
+    href: "/",
   },
   {
     label: "Problems",
