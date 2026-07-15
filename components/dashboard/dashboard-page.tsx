@@ -1,4 +1,28 @@
+"use client";
+
+import { BookOpen, CheckCircle2, Flame, FolderOpen } from "lucide-react";
+
+import { ProgressOverview } from "@/components/dashboard/progress-overview";
+import { QuickActions } from "@/components/dashboard/quick-actions";
+import { RecentActivity } from "@/components/dashboard/recent-activity";
+import { StatisticCard } from "@/components/dashboard/statistic-card";
+import { useProblems } from "@/hooks";
+
 export function DashboardPage() {
+  const { problems, loading, error } = useProblems();
+
+  if (loading) {
+    return <p className="text-muted-foreground">Loading dashboard...</p>;
+  }
+
+  if (error) {
+    return <p className="text-destructive">{error}</p>;
+  }
+
+  const totalProblems = problems.length;
+
+  const solvedProblems = problems.filter((problem) => problem.completed).length;
+
   return (
     <main className="space-y-8">
       <div>
@@ -11,29 +35,41 @@ export function DashboardPage() {
         </p>
       </div>
 
-      <section className="rounded-lg border border-dashed p-8">
-        <p className="text-muted-foreground">
-          Statistics cards will be added here.
-        </p>
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatisticCard
+          title="Total Problems"
+          value={totalProblems}
+          description="Problems in your tracker"
+          icon={BookOpen}
+        />
+
+        <StatisticCard
+          title="Solved Problems"
+          value={solvedProblems}
+          description="Problems completed"
+          icon={CheckCircle2}
+        />
+
+        <StatisticCard
+          title="Current Streak"
+          value="Coming Soon"
+          description="Daily coding streak"
+          icon={Flame}
+        />
+
+        <StatisticCard
+          title="Sheets"
+          value="Coming Soon"
+          description="Learning sheets"
+          icon={FolderOpen}
+        />
       </section>
 
-      <section className="rounded-lg border border-dashed p-8">
-        <p className="text-muted-foreground">
-          Recent activity will be added here.
-        </p>
-      </section>
+      <ProgressOverview problems={problems} />
 
-      <section className="rounded-lg border border-dashed p-8">
-        <p className="text-muted-foreground">
-          Progress overview will be added here.
-        </p>
-      </section>
+      <RecentActivity problems={problems} />
 
-      <section className="rounded-lg border border-dashed p-8">
-        <p className="text-muted-foreground">
-          Quick actions will be added here.
-        </p>
-      </section>
+      <QuickActions />
     </main>
   );
 }
