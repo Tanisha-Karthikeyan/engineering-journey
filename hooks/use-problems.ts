@@ -5,7 +5,11 @@ import { useEffect, useState } from "react";
 import { problemService } from "@/lib/services";
 import type { Problem } from "@/lib/types";
 
-export function useProblems() {
+export type ProblemFilters = {
+  search: string;
+};
+
+export function useProblems(filters: ProblemFilters) {
   const [problems, setProblems] = useState<Problem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -13,7 +17,13 @@ export function useProblems() {
   useEffect(() => {
     async function loadProblems() {
       try {
-        const data = await problemService.getProblems();
+        setLoading(true);
+        setError(null);
+
+        const data = filters.search
+          ? await problemService.searchProblems(filters.search)
+          : await problemService.getProblems();
+
         setProblems(data);
       } catch {
         setError("Failed to load problems.");
@@ -23,7 +33,7 @@ export function useProblems() {
     }
 
     loadProblems();
-  }, []);
+  }, [filters]);
 
   return {
     problems,

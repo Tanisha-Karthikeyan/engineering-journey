@@ -1,43 +1,56 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Problem } from "@/lib/types";
 
 type ProblemCardProps = {
-  title: string;
-  platform: string;
-  difficulty: "Easy" | "Medium" | "Hard";
-  topic: string;
-  completed: boolean;
+  problem: Problem;
 };
 
-export function ProblemCard({
-  title,
-  platform,
-  difficulty,
-  topic,
-  completed,
-}: ProblemCardProps) {
-  return (
-    <Card>
-      <CardHeader className="space-y-3">
-        <div className="flex items-start justify-between">
-          <CardTitle className="text-lg">{title}</CardTitle>
+function getDifficultyClasses(difficulty: Problem["difficulty"]) {
+  switch (difficulty) {
+    case "Easy":
+      return "bg-green-100 text-green-700 border-green-300 hover:bg-green-100";
 
-          <Badge variant={completed ? "default" : "secondary"}>
-            {completed ? "Completed" : "In Progress"}
+    case "Medium":
+      return "bg-yellow-100 text-yellow-700 border-yellow-300 hover:bg-yellow-100";
+
+    case "Hard":
+      return "bg-red-100 text-red-700 border-red-300 hover:bg-red-100";
+  }
+}
+
+export function ProblemCard({ problem }: ProblemCardProps) {
+  return (
+    <Card className="transition-shadow hover:shadow-md">
+      <CardHeader className="space-y-4">
+        <div className="flex items-start justify-between gap-4">
+          <CardTitle className="text-lg leading-6">{problem.title}</CardTitle>
+
+          <Badge variant={problem.completed ? "default" : "secondary"}>
+            {problem.completed ? "Completed" : "In Progress"}
           </Badge>
         </div>
 
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span>{platform}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="outline">{problem.platform}</Badge>
 
-          <span>•</span>
+          <Badge
+            variant="outline"
+            className={getDifficultyClasses(problem.difficulty)}
+          >
+            {problem.difficulty}
+          </Badge>
 
-          <span>{difficulty}</span>
+          <Badge variant="secondary">{problem.topic}</Badge>
         </div>
       </CardHeader>
 
       <CardContent>
-        <Badge variant="outline">{topic}</Badge>
+        <p className="text-sm text-muted-foreground">
+          {problem.completed
+            ? "This problem has been completed."
+            : "This problem is still in progress."}
+        </p>
       </CardContent>
     </Card>
   );
