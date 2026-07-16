@@ -7,6 +7,7 @@ import type { Problem } from "@/lib/types";
 
 export type ProblemFilters = {
   search: string;
+  difficulty: string;
 };
 
 export function useProblems(filters: ProblemFilters) {
@@ -20,9 +21,7 @@ export function useProblems(filters: ProblemFilters) {
         setLoading(true);
         setError(null);
 
-        const data = filters.search
-          ? await problemService.searchProblems(filters.search)
-          : await problemService.getProblems();
+        const data = await problemService.getProblems(filters);
 
         setProblems(data);
       } catch {

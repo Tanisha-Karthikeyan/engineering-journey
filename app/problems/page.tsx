@@ -9,12 +9,14 @@ import { useProblems } from "@/hooks/use-problems";
 
 export default function ProblemsPage() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [difficulty, setDifficulty] = useState("All");
 
   const filters = useMemo(
     () => ({
       search: searchQuery,
+      difficulty,
     }),
-    [searchQuery],
+    [searchQuery, difficulty],
   );
 
   const { problems, loading, error } = useProblems(filters);
@@ -46,6 +48,8 @@ export default function ProblemsPage() {
       <ProblemToolbar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        difficulty={difficulty}
+        onDifficultyChange={(value) => setDifficulty(value ?? "All")}
       />
 
       <ProblemList problems={problems} />
