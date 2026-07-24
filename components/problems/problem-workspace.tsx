@@ -1,7 +1,11 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Pencil, Save, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -9,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
 import type { Problem } from "@/lib/types";
 
 type ProblemWorkspaceProps = {
@@ -16,6 +21,9 @@ type ProblemWorkspaceProps = {
 };
 
 export function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
+  const [isEditingNotes, setIsEditingNotes] = useState(false);
+  const [notes, setNotes] = useState(problem.notes ?? "");
+
   return (
     <div className="mx-auto max-w-7xl space-y-8">
       {/* Header */}
@@ -43,32 +51,70 @@ export function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
         </div>
       </div>
 
-      {/* Workspace Layout */}
+      {/* Workspace */}
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Main Content */}
         <div className="space-y-6 lg:col-span-2">
           <Card>
-            <CardHeader>
-              <CardTitle>Learning Notes</CardTitle>
-              <CardDescription>
-                Capture your approach, mistakes, optimizations, and important
-                learnings for future revisions.
-              </CardDescription>
+            <CardHeader className="flex flex-row items-start justify-between">
+              <div>
+                <CardTitle>Learning Notes</CardTitle>
+
+                <CardDescription>
+                  Capture your approach, mistakes, optimizations and important
+                  learnings for future revisions.
+                </CardDescription>
+              </div>
+
+              {!isEditingNotes ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsEditingNotes(true)}
+                >
+                  <Pencil className="mr-2 h-4 w-4" />
+                  Edit
+                </Button>
+              ) : (
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={() => setIsEditingNotes(false)}>
+                    <Save className="mr-2 h-4 w-4" />
+                    Save
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setNotes(problem.notes ?? "");
+                      setIsEditingNotes(false);
+                    }}
+                  >
+                    <X className="mr-2 h-4 w-4" />
+                    Cancel
+                  </Button>
+                </div>
+              )}
             </CardHeader>
 
             <CardContent>
-              {problem.notes ? (
+              {isEditingNotes ? (
+                <Textarea
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Write your learning notes..."
+                  className="min-h-[250px]"
+                />
+              ) : notes ? (
                 <div className="rounded-lg border bg-muted/30 p-4">
-                  <p className="whitespace-pre-wrap leading-7">
-                    {problem.notes}
-                  </p>
+                  <p className="whitespace-pre-wrap leading-7">{notes}</p>
                 </div>
               ) : (
                 <div className="rounded-lg border border-dashed p-8 text-center">
                   <h3 className="text-lg font-semibold">No notes yet</h3>
 
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Capture your thought process, mistakes, optimizations, and
+                    Capture your thought process, mistakes, optimizations and
                     revision tips for this problem.
                   </p>
                 </div>
@@ -79,6 +125,7 @@ export function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
           <Card>
             <CardHeader>
               <CardTitle>Solution</CardTitle>
+
               <CardDescription>
                 Your implementation and explanation will appear here.
               </CardDescription>
@@ -102,6 +149,7 @@ export function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
           <Card>
             <CardHeader>
               <CardTitle>Overview</CardTitle>
+
               <CardDescription>
                 Quick information about this problem.
               </CardDescription>
@@ -110,6 +158,7 @@ export function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
             <CardContent className="space-y-5">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Platform</span>
+
                 <span className="font-medium">{problem.platform}</span>
               </div>
 
@@ -117,16 +166,19 @@ export function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
                 <span className="text-sm text-muted-foreground">
                   Difficulty
                 </span>
+
                 <span className="font-medium">{problem.difficulty}</span>
               </div>
 
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Topic</span>
+
                 <span className="font-medium">{problem.topic}</span>
               </div>
 
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Status</span>
+
                 <span className="font-medium">
                   {problem.completed ? "Completed" : "In Progress"}
                 </span>
@@ -137,6 +189,7 @@ export function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
           <Card>
             <CardHeader>
               <CardTitle>Source Code</CardTitle>
+
               <CardDescription>
                 Link your GitHub solution for quick access.
               </CardDescription>
@@ -154,6 +207,7 @@ export function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
           <Card>
             <CardHeader>
               <CardTitle>Learning Progress</CardTitle>
+
               <CardDescription>
                 Track how well you've mastered this problem.
               </CardDescription>
