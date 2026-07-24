@@ -8,9 +8,18 @@ import type { Problem } from "@/lib/types";
 export type ProblemFilters = {
   search: string;
   difficulty: string;
+  platform: string;
+  status: string;
 };
 
-export function useProblems(filters: ProblemFilters) {
+const DEFAULT_FILTERS: ProblemFilters = {
+  search: "",
+  difficulty: "All",
+  platform: "All",
+  status: "All",
+};
+
+export function useProblems(filters: ProblemFilters = DEFAULT_FILTERS) {
   const [problems, setProblems] = useState<Problem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -24,7 +33,8 @@ export function useProblems(filters: ProblemFilters) {
         const data = await problemService.getProblems(filters);
 
         setProblems(data);
-      } catch {
+      } catch (error) {
+        console.error(error);
         setError("Failed to load problems.");
       } finally {
         setLoading(false);
@@ -32,7 +42,7 @@ export function useProblems(filters: ProblemFilters) {
     }
 
     loadProblems();
-  }, [filters]);
+  }, [filters.search, filters.difficulty, filters.platform, filters.status]);
 
   return {
     problems,

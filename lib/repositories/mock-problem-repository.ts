@@ -17,7 +17,17 @@ class MockProblemRepository implements ProblemRepository {
         filters.difficulty === "All" ||
         problem.difficulty === filters.difficulty;
 
-      return matchesSearch && matchesDifficulty;
+      const matchesPlatform =
+        filters.platform === "All" || problem.platform === filters.platform;
+
+      const matchesStatus =
+        filters.status === "All" ||
+        (filters.status === "Completed" && problem.completed) ||
+        (filters.status === "In Progress" && !problem.completed);
+
+      return (
+        matchesSearch && matchesDifficulty && matchesPlatform && matchesStatus
+      );
     });
   }
 

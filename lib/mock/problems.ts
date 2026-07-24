@@ -27,4 +27,28 @@ export const MOCK_PROBLEMS: Problem[] = [
     topic: "Intervals",
     completed: false,
   },
+  {
+    id: "4",
+    title: "Maximum Subarray",
+    platform: "GeeksforGeeks",
+    difficulty: "Easy",
+    topic: "Dynamic Programming",
+    completed: true,
+  },
+  {
+    id: "5",
+    title: "Dijkstra Shortest Path",
+    platform: "HackerRank",
+    difficulty: "Hard",
+    topic: "Graphs",
+    completed: false,
+  },
+  {
+    id: "6",
+    title: "Binary Search",
+    platform: "Codeforces",
+    difficulty: "Easy",
+    topic: "Binary Search",
+    completed: true,
+  },
 ];

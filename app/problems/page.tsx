@@ -10,13 +10,17 @@ import { useProblems } from "@/hooks/use-problems";
 export default function ProblemsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [difficulty, setDifficulty] = useState("All");
+  const [platform, setPlatform] = useState("All");
+  const [status, setStatus] = useState("All");
 
   const filters = useMemo(
     () => ({
       search: searchQuery,
       difficulty,
+      platform,
+      status,
     }),
-    [searchQuery, difficulty],
+    [searchQuery, difficulty, platform, status],
   );
 
   const { problems, loading, error } = useProblems(filters);
@@ -25,7 +29,6 @@ export default function ProblemsPage() {
     return (
       <section className="space-y-6">
         <ProblemHeader problems={[]} />
-
         <p className="text-muted-foreground">Loading problems...</p>
       </section>
     );
@@ -35,7 +38,6 @@ export default function ProblemsPage() {
     return (
       <section className="space-y-6">
         <ProblemHeader problems={[]} />
-
         <p className="text-destructive">{error}</p>
       </section>
     );
@@ -50,6 +52,10 @@ export default function ProblemsPage() {
         onSearchChange={setSearchQuery}
         difficulty={difficulty}
         onDifficultyChange={(value) => setDifficulty(value ?? "All")}
+        platform={platform}
+        onPlatformChange={(value) => setPlatform(value ?? "All")}
+        status={status}
+        onStatusChange={(value) => setStatus(value ?? "All")}
       />
 
       <ProblemList problems={problems} />
