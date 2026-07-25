@@ -23,7 +23,7 @@ export default function ProblemsPage() {
     [searchQuery, difficulty, platform, status],
   );
 
-  const { problems, loading, error } = useProblems(filters);
+  const { problems, loading, error, addProblem } = useProblems(filters);
 
   if (loading) {
     return (
@@ -56,6 +56,7 @@ export default function ProblemsPage() {
         onPlatformChange={(value) => setPlatform(value ?? "All")}
         status={status}
         onStatusChange={(value) => setStatus(value ?? "All")}
+        onAddProblem={addProblem}
       />
 
       <ProblemList problems={problems} />

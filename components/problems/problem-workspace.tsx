@@ -1,184 +1,127 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Pencil, Save, X } from "lucide-react";
+import { ArrowLeft, ExternalLink, GitBranch, RotateCcw } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Textarea } from "@/components/ui/textarea";
+import { NotesCard } from "@/components/problems/notes-card";
 import type { Problem } from "@/lib/types";
 
 type ProblemWorkspaceProps = {
   problem: Problem;
 };
 
+function getDifficultyClasses(difficulty: Problem["difficulty"]) {
+  switch (difficulty) {
+    case "Easy":
+      return "bg-green-100 text-green-700 border-green-300 hover:bg-green-100";
+
+    case "Medium":
+      return "bg-yellow-100 text-yellow-700 border-yellow-300 hover:bg-yellow-100";
+
+    case "Hard":
+      return "bg-red-100 text-red-700 border-red-300 hover:bg-red-100";
+  }
+}
+
 export function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
-  const [isEditingNotes, setIsEditingNotes] = useState(false);
-  const [notes, setNotes] = useState(problem.notes ?? "");
-
   return (
-    <div className="mx-auto max-w-7xl space-y-8">
-      {/* Header */}
-      <div className="space-y-6">
-        <Link
-          href="/problems"
-          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Problems
-        </Link>
+    <div className="space-y-6">
+      <Button
+        variant="ghost"
+        size="sm"
+        className="text-muted-foreground"
+        nativeButton={false}
+        render={<Link href="/problems" />}
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to Problems
+      </Button>
 
-        <div className="space-y-4 border-b pb-6">
-          <h1 className="text-4xl font-bold tracking-tight">{problem.title}</h1>
+      <div className="space-y-4">
+        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <h1 className="text-3xl font-bold tracking-tight">
+            {problem.title}
+          </h1>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">{problem.platform}</Badge>
+          <Badge variant={problem.completed ? "default" : "secondary"}>
+            {problem.completed ? "Completed" : "In Progress"}
+          </Badge>
+        </div>
 
-            <Badge>{problem.difficulty}</Badge>
+        <div className="flex flex-wrap gap-2">
+          <Badge variant="outline">{problem.platform}</Badge>
 
-            <Badge variant={problem.completed ? "default" : "outline"}>
-              {problem.completed ? "Completed" : "In Progress"}
-            </Badge>
-          </div>
+          <Badge
+            variant="outline"
+            className={getDifficultyClasses(problem.difficulty)}
+          >
+            {problem.difficulty}
+          </Badge>
+
+          <Badge variant="secondary">{problem.topic}</Badge>
         </div>
       </div>
 
-      {/* Workspace */}
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Main Content */}
         <div className="space-y-6 lg:col-span-2">
-          <Card>
-            <CardHeader className="flex flex-row items-start justify-between">
-              <div>
-                <CardTitle>Learning Notes</CardTitle>
-
-                <CardDescription>
-                  Capture your approach, mistakes, optimizations and important
-                  learnings for future revisions.
-                </CardDescription>
-              </div>
-
-              {!isEditingNotes ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsEditingNotes(true)}
-                >
-                  <Pencil className="mr-2 h-4 w-4" />
-                  Edit
-                </Button>
-              ) : (
-                <div className="flex gap-2">
-                  <Button size="sm" onClick={() => setIsEditingNotes(false)}>
-                    <Save className="mr-2 h-4 w-4" />
-                    Save
-                  </Button>
-
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setNotes(problem.notes ?? "");
-                      setIsEditingNotes(false);
-                    }}
-                  >
-                    <X className="mr-2 h-4 w-4" />
-                    Cancel
-                  </Button>
-                </div>
-              )}
-            </CardHeader>
-
-            <CardContent>
-              {isEditingNotes ? (
-                <Textarea
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Write your learning notes..."
-                  className="min-h-[250px]"
-                />
-              ) : notes ? (
-                <div className="rounded-lg border bg-muted/30 p-4">
-                  <p className="whitespace-pre-wrap leading-7">{notes}</p>
-                </div>
-              ) : (
-                <div className="rounded-lg border border-dashed p-8 text-center">
-                  <h3 className="text-lg font-semibold">No notes yet</h3>
-
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Capture your thought process, mistakes, optimizations and
-                    revision tips for this problem.
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <NotesCard problemId={problem.id} initialNotes={problem.notes} />
 
           <Card>
             <CardHeader>
               <CardTitle>Solution</CardTitle>
-
-              <CardDescription>
-                Your implementation and explanation will appear here.
-              </CardDescription>
             </CardHeader>
 
             <CardContent>
-              <div className="rounded-lg border border-dashed p-8 text-center">
-                <h3 className="text-lg font-semibold">No solution available</h3>
-
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Your code and explanations will appear here once solution
-                  management is implemented.
+              {problem.solutionUrl ? (
+                <a
+                  href={problem.solutionUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  View Solution
+                </a>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Source code will appear here automatically once the browser
+                  extension is connected.
                 </p>
-              </div>
+              )}
             </CardContent>
           </Card>
         </div>
 
-        {/* Sidebar */}
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Overview</CardTitle>
-
-              <CardDescription>
-                Quick information about this problem.
-              </CardDescription>
+              <CardTitle>Problem Information</CardTitle>
             </CardHeader>
 
-            <CardContent className="space-y-5">
+            <CardContent className="space-y-3 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Platform</span>
-
+                <span className="text-muted-foreground">Platform</span>
                 <span className="font-medium">{problem.platform}</span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">
-                  Difficulty
-                </span>
-
+                <span className="text-muted-foreground">Difficulty</span>
                 <span className="font-medium">{problem.difficulty}</span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Topic</span>
-
+                <span className="text-muted-foreground">Topic</span>
                 <span className="font-medium">{problem.topic}</span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Status</span>
-
+                <span className="text-muted-foreground">Status</span>
                 <span className="font-medium">
                   {problem.completed ? "Completed" : "In Progress"}
                 </span>
@@ -188,37 +131,31 @@ export function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Source Code</CardTitle>
-
-              <CardDescription>
-                Link your GitHub solution for quick access.
-              </CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <GitBranch className="h-4 w-4" />
+                GitHub
+              </CardTitle>
             </CardHeader>
 
             <CardContent>
-              <div className="rounded-lg border border-dashed p-6 text-center">
-                <p className="text-sm text-muted-foreground">
-                  GitHub integration coming soon.
-                </p>
-              </div>
+              <p className="text-sm text-muted-foreground">
+                Commit tracking arrives with GitHub Integration.
+              </p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Learning Progress</CardTitle>
-
-              <CardDescription>
-                Track how well you've mastered this problem.
-              </CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                <RotateCcw className="h-4 w-4" />
+                Revision
+              </CardTitle>
             </CardHeader>
 
             <CardContent>
-              <div className="rounded-lg border border-dashed p-6 text-center">
-                <p className="text-sm text-muted-foreground">
-                  Your revision history and learning progress will appear here.
-                </p>
-              </div>
+              <p className="text-sm text-muted-foreground">
+                Revision scheduling arrives with the Learning Engine.
+              </p>
             </CardContent>
           </Card>
         </div>

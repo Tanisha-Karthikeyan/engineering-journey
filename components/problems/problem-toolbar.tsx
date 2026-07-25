@@ -1,6 +1,6 @@
-import { Plus, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { AddProblemDialog } from "@/components/problems/add-problem-dialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { CreateProblemInput } from "@/lib/types";
 
 type ProblemToolbarProps = {
   searchQuery: string;
@@ -19,6 +20,7 @@ type ProblemToolbarProps = {
   onPlatformChange: (value: string | null) => void;
   status: string;
   onStatusChange: (value: string | null) => void;
+  onAddProblem: (input: CreateProblemInput) => Promise<unknown>;
 };
 
 export function ProblemToolbar({
@@ -30,6 +32,7 @@ export function ProblemToolbar({
   onPlatformChange,
   status,
   onStatusChange,
+  onAddProblem,
 }: ProblemToolbarProps) {
   return (
     <div className="rounded-xl border bg-card p-6">
@@ -46,10 +49,7 @@ export function ProblemToolbar({
             />
           </div>
 
-          <Button disabled className="lg:w-auto">
-            <Plus className="mr-2 h-4 w-4" />
-            Add Problem
-          </Button>
+          <AddProblemDialog onAddProblem={onAddProblem} />
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">

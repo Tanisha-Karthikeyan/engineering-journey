@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { problemService } from "@/lib/services";
-import type { Problem } from "@/lib/types";
+import type { CreateProblemInput, Problem } from "@/lib/types";
 
 export type ProblemFilters = {
   search: string;
@@ -44,9 +44,18 @@ export function useProblems(filters: ProblemFilters = DEFAULT_FILTERS) {
     loadProblems();
   }, [filters.search, filters.difficulty, filters.platform, filters.status]);
 
+  async function addProblem(input: CreateProblemInput) {
+    const newProblem = await problemService.createProblem(input);
+
+    setProblems((prev) => [newProblem, ...prev]);
+
+    return newProblem;
+  }
+
   return {
     problems,
     loading,
     error,
+    addProblem,
   };
 }

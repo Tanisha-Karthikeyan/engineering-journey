@@ -10,3 +10,12 @@ export interface Problem {
   notes?: string;
   solutionUrl?: string;
 }
+
+export type CreateProblemInput = {
+  title: string;
+  platform: string;
+  difficulty: ProblemDifficulty;
+  topic: string;
+  notes?: string;
+  solutionUrl?: string;
+};
