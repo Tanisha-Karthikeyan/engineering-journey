@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Engineering Journey",
+  "version": "0.1.0",
+  "description": "Automatically capture and organize your coding problem solutions",
+  "permissions": ["storage", "scripting", "tabs", "activeTab"],
+  "host_permissions": [
+    "https://leetcode.com/*",
+    "https://www.leetcode.com/*",
+    "https://codeforces.com/*",
+    "https://www.codeforces.com/*",
+    "https://www.hackerrank.com/*",
+    "https://www.geeksforgeeks.org/*"
+  ],
+  "background": {
+    "service_worker": "build/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://leetcode.com/*",
+        "https://www.leetcode.com/*",
+        "https://codeforces.com/*",
+        "https://www.codeforces.com/*",
+        "https://www.hackerrank.com/*",
+        "https://www.geeksforgeeks.org/*"
+      ],
+      "js": ["build/content-script.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Engineering Journey",
+    "default_popup": "public/popup.html",
+    "default_icon": {
+      "16": "public/icons/icon-16.svg",
+      "48": "public/icons/icon-48.svg",
+      "128": "public/icons/icon-128.svg"
+    }
+  },
+  "icons": {
+    "16": "public/icons/icon-16.svg",
+    "48": "public/icons/icon-48.svg",
+    "128": "public/icons/icon-128.svg",
+    "512": "public/icons/icon-512.svg"
+  }
+}

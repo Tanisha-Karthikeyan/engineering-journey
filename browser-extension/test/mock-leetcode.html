@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mock LeetCode - Test Page</title>
+    <style>
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #1a1a1a;
+        color: #e0e0e0;
+        padding: 20px;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .container {
+        background: #0f0f0f;
+        border: 1px solid #2a2a2a;
+        border-radius: 8px;
+        padding: 20px;
+      }
+
+      h1 {
+        margin-top: 0;
+        color: #ffffff;
+      }
+
+      .controls {
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #1a1a1a;
+        border-radius: 6px;
+        border: 1px solid #2a2a2a;
+      }
+
+      button {
+        background: #4ade80;
+        color: #000;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-right: 10px;
+      }
+
+      button:hover {
+        background: #22c55e;
+      }
+
+      .accepted {
+        background: #1a4d1a;
+        border: 2px solid #4ade80;
+        padding: 15px;
+        border-radius: 6px;
+        margin-top: 20px;
+      }
+
+      .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 14px;
+        margin-top: 10px;
+      }
+
+      .status-accepted {
+        background: #4ade80;
+        color: #000;
+      }
+
+      .info {
+        background: #1a2a3a;
+        border-left: 3px solid #60a5fa;
+        padding: 12px;
+        margin-top: 20px;
+        border-radius: 4px;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🧪 Mock LeetCode Test Page</h1>
+
+      <div class="controls">
+        <button onclick="triggerAccepted()">Trigger Accepted Submission</button>
+        <button onclick="clearIndicator()">Clear Indicator</button>
+      </div>
+
+      <div id="submission-area">
+        <p>
+          Click "Trigger Accepted Submission" to simulate an accepted LeetCode
+          submission.
+        </p>
+      </div>
+
+      <div class="info">
+        <strong>How this works:</strong> When you click the button, this page
+        will inject a test indicator that the content script looks for. The
+        extension should detect it and send a message to the service worker.
+      </div>
+
+      <div class="info">
+        <strong>Next steps:</strong>
+        <ol>
+          <li>Click the button below to trigger a mock submission</li>
+          <li>Open DevTools (F12) on this page</li>
+          <li>Check the Console for "[ContentScript]" logs</li>
+          <li>
+            Go to chrome://extensions → Engineering Journey → inspect views:
+            service_worker
+          </li>
+          <li>Check the console there for "[ServiceWorker]" logs</li>
+          <li>
+            Check Extension Storage: chrome://extensions → Engineering Journey →
+            Inspect → Storage tab
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    <script>
+      function triggerAccepted() {
+        // Create the test indicator that the content script looks for
+        const indicator = document.createElement("div");
+        indicator.setAttribute("data-test-accepted", "true");
+        indicator.setAttribute("data-problem-title", "Two Sum - Mock Test");
+        indicator.className = "engineering-journey-accepted";
+        indicator.style.display = "none";
+        document.body.appendChild(indicator);
+
+        // Show user feedback
+        const area = document.getElementById("submission-area");
+        area.innerHTML = `
+          <div class="accepted">
+            <h2>✅ Submission Accepted!</h2>
+            <p><strong>Problem:</strong> Two Sum - Mock Test</p>
+            <p><strong>Platform:</strong> Mock LeetCode</p>
+            <span class="status-badge status-accepted">ACCEPTED</span>
+            <p style="margin-top: 10px; color: #9ca3af; font-size: 14px;">
+              The content script should have detected this. Check the console logs.
+            </p>
+          </div>
+        `;
+
+        console.log("[Test Page] Accepted indicator injected");
+      }
+
+      function clearIndicator() {
+        const indicator = document.querySelector('[data-test-accepted="true"]');
+        if (indicator) {
+          indicator.remove();
+        }
+        const area = document.getElementById("submission-area");
+        area.innerHTML =
+          "<p>Indicator cleared. Click the button to try again.</p>";
+      }
+
+      // Log that page is ready
+      console.log("[Test Page] Mock LeetCode test page loaded");
+      console.log(
+        "[Test Page] URL is recognized as supported platform - content script should be active",
+      );
+    </script>
+  </body>
+</html>

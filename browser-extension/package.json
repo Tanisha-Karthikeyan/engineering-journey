@@ -1,0 +1,25 @@
+{
+  "name": "engineering-journey-extension",
+  "version": "0.1.0",
+  "description": "Browser extension for Engineering Journey - automatically capture coding submissions",
+  "private": true,
+  "scripts": {
+    "build": "node esbuild.config.js",
+    "build:watch": "node esbuild.config.js --watch",
+    "dev": "npm run build:watch",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.268",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "^0.21.0",
+    "esbuild-plugin-copy": "^2.1.1",
+    "typescript": "^5"
+  }
+}
