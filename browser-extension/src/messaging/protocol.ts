@@ -14,6 +14,7 @@ export interface SubmissionDetectedMessage {
     rawTitle: string;
     status: "accepted" | "rejected" | "pending";
     timestamp: number;
+    idempotencyKey?: string;
   };
 }
 

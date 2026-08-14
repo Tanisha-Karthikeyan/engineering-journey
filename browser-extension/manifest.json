@@ -10,7 +10,8 @@
     "https://codeforces.com/*",
     "https://www.codeforces.com/*",
     "https://www.hackerrank.com/*",
-    "https://www.geeksforgeeks.org/*"
+    "https://www.geeksforgeeks.org/*",
+    "file:///*"
   ],
   "background": {
     "service_worker": "build/service-worker.js",
@@ -24,7 +25,8 @@
         "https://codeforces.com/*",
         "https://www.codeforces.com/*",
         "https://www.hackerrank.com/*",
-        "https://www.geeksforgeeks.org/*"
+        "https://www.geeksforgeeks.org/*",
+        "file:///*"
       ],
       "js": ["build/content-script.js"],
       "run_at": "document_idle"

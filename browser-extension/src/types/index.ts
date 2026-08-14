@@ -5,6 +5,8 @@ export interface DetectedSubmission {
   rawTitle: string;
   status: "accepted" | "rejected" | "pending";
   timestamp: number;
+  // Optional idempotency key provided by detectors to aid deduplication
+  idempotencyKey?: string;
 }
 
 // Normalized submission ready for storage

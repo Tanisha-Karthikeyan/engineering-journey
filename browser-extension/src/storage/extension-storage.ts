@@ -14,6 +14,53 @@ const logger = createLogger("ExtensionStorage");
  * Future implementation: will call backend API
  */
 export class ExtensionStorage {
+  private storageGet(key: string): Promise<Record<string, any>> {
+    return new Promise((resolve, reject) => {
+      try {
+        chrome.storage.local.get(key, (data) => {
+          if (chrome.runtime.lastError) {
+            reject(new Error(chrome.runtime.lastError.message));
+          } else {
+            resolve(data);
+          }
+        });
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  private storageSet(obj: Record<string, any>): Promise<void> {
+    return new Promise((resolve, reject) => {
+      try {
+        chrome.storage.local.set(obj, () => {
+          if (chrome.runtime.lastError) {
+            reject(new Error(chrome.runtime.lastError.message));
+          } else {
+            resolve();
+          }
+        });
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  private storageRemove(key: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      try {
+        chrome.storage.local.remove(key, () => {
+          if (chrome.runtime.lastError) {
+            reject(new Error(chrome.runtime.lastError.message));
+          } else {
+            resolve();
+          }
+        });
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
   /**
    * Save a submission to storage
    */
@@ -36,7 +83,7 @@ export class ExtensionStorage {
    */
   async getSubmissions(): Promise<StoredSubmission[]> {
     try {
-      const data = await chrome.storage.local.get(STORAGE_KEYS.SUBMISSIONS);
+      const data = await this.storageGet(STORAGE_KEYS.SUBMISSIONS);
       return data[STORAGE_KEYS.SUBMISSIONS] || [];
     } catch (error) {
       logger.error("Failed to get submissions", error);
@@ -49,7 +96,7 @@ export class ExtensionStorage {
    */
   async clearSubmissions(): Promise<void> {
     try {
-      await chrome.storage.local.remove(STORAGE_KEYS.SUBMISSIONS);
+      await this.storageRemove(STORAGE_KEYS.SUBMISSIONS);
       logger.log("All submissions cleared");
     } catch (error) {
       logger.error("Failed to clear submissions", error);
@@ -62,7 +109,7 @@ export class ExtensionStorage {
    */
   async getSettings(): Promise<ExtensionSettings> {
     try {
-      const data = await chrome.storage.local.get(STORAGE_KEYS.SETTINGS);
+      const data = await this.storageGet(STORAGE_KEYS.SETTINGS);
       return data[STORAGE_KEYS.SETTINGS] || DEFAULT_SETTINGS;
     } catch (error) {
       logger.error("Failed to get settings", error);
@@ -77,7 +124,7 @@ export class ExtensionStorage {
     try {
       const current = await this.getSettings();
       const updated = { ...current, ...settings };
-      await chrome.storage.local.set({
+      await this.storageSet({
         [STORAGE_KEYS.SETTINGS]: updated,
       });
       logger.log("Settings updated", updated);
@@ -92,7 +139,7 @@ export class ExtensionStorage {
    */
   async getSyncStatus(): Promise<"local" | "syncing" | "synced" | "failed"> {
     try {
-      const data = await chrome.storage.local.get(STORAGE_KEYS.SYNC_STATUS);
+      const data = await this.storageGet(STORAGE_KEYS.SYNC_STATUS);
       return data[STORAGE_KEYS.SYNC_STATUS] || "local";
     } catch (error) {
       logger.error("Failed to get sync status", error);
@@ -107,7 +154,7 @@ export class ExtensionStorage {
     status: "local" | "syncing" | "synced" | "failed",
   ): Promise<void> {
     try {
-      await chrome.storage.local.set({
+      await this.storageSet({
         [STORAGE_KEYS.SYNC_STATUS]: status,
       });
       logger.log("Sync status set to", status);

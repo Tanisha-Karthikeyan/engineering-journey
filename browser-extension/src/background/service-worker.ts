@@ -1,14 +1,16 @@
 import { MESSAGE_TYPES } from "@/constants";
 import { extensionStorage } from "@/storage/extension-storage";
-import type { StoredSubmission } from "@/types";
+import type { StoredSubmission, DetectedSubmission } from "@/types";
 import type {
   AnyMessage,
   SubmissionDetectedMessage,
   StatusResponseMessage,
+  ToggleCaptureMessage,
 } from "@/messaging/protocol";
 import { onMessage } from "@/messaging/handler";
 import { broadcastToAllTabs } from "@/messaging/sender";
 import { createLogger } from "@/utils/logger";
+import { normalize } from "@/shared/normalizer";
 
 const logger = createLogger("ServiceWorker");
 
@@ -22,8 +24,10 @@ function setupKeepAlive() {
 /**
  * Handle submission detected event from content script
  */
-async function handleSubmissionDetected(payload: any): Promise<void> {
-  logger.log("Submission detected from content script", payload);
+async function handleSubmissionDetected(
+  messagePayload: SubmissionDetectedMessage["payload"],
+): Promise<void> {
+  logger.log("Submission detected from content script", messagePayload);
 
   try {
     const settings = await extensionStorage.getSettings();
@@ -33,17 +37,45 @@ async function handleSubmissionDetected(payload: any): Promise<void> {
       return;
     }
 
-    // Create normalized submission
+    // Normalize detection
+    const detection: DetectedSubmission = {
+      platform: messagePayload.platform,
+      url: messagePayload.url,
+      rawTitle: messagePayload.rawTitle,
+      status: messagePayload.status,
+      timestamp: messagePayload.timestamp,
+      idempotencyKey: messagePayload.idempotencyKey,
+    };
+
+    const normalized = normalize(detection);
+
+    // Compute fingerprint for deduplication using the stored format
+    // Phase 6A: do NOT rely on detector-provided idempotencyKey for matching
+    // because StoredSubmission does not persist it. Use platform|url|title.
+    const fingerprint = `${normalized.platform}|${normalized.url}|${normalized.title}`;
+
+    // Check recent submissions for duplicates
+    const submissions = await extensionStorage.getSubmissions();
+    const now = Date.now();
+    const DUP_WINDOW_MS = 30_000; // 30s
+
+    const isDuplicate = submissions.some((s) => {
+      const sFingerprint = `${s.platform}|${s.url}|${s.title}`;
+      const withinWindow = Math.abs(now - (s.detectedAt ?? 0)) < DUP_WINDOW_MS;
+      return sFingerprint === fingerprint && withinWindow;
+    });
+
+    if (isDuplicate) {
+      logger.log("Duplicate submission detected; skipping save", fingerprint);
+      notifyPopupOfUpdate();
+      return;
+    }
+
     const submission: StoredSubmission = {
-      id: `${payload.platform}-${payload.timestamp}-${Math.random().toString(36).substr(2, 9)}`,
-      title: payload.rawTitle,
-      platform: payload.platform,
-      url: payload.url,
-      status: payload.status,
-      detectedAt: payload.timestamp,
+      ...normalized,
       syncStatus: "local",
-      language: undefined,
-      sourceCode: undefined,
+      language: normalized.language,
+      sourceCode: normalized.sourceCode,
     };
 
     // Save to storage
@@ -81,7 +113,7 @@ async function handleStatusRequest(): Promise<
       isCapturing: settings.captureEnabled,
       submissionCount: submissions.length,
       lastSubmission,
-      syncStatus: syncStatus as any,
+      syncStatus,
     };
   } catch (error) {
     logger.error("Failed to get status", error);
@@ -160,7 +192,9 @@ function setupMessageListeners() {
           break;
 
         case MESSAGE_TYPES.TOGGLE_CAPTURE:
-          await handleToggleCapture((message as any).payload.enabled);
+          await handleToggleCapture(
+            (message as ToggleCaptureMessage).payload.enabled,
+          );
           sendResponse({ success: true });
           break;
 

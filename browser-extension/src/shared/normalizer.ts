@@ -4,10 +4,8 @@ import type { DetectedSubmission, NormalizedSubmission } from "@/types";
 const logger = createLogger("Normalizer");
 
 /**
- * Normalize detected submission from content script into storable format
- *
- * In Phase 6, this will extract language, source code, etc. from platform pages.
- * For now, we normalize the basic detection structure.
+ * Shared normalizer used by both content and service worker
+ * Converts a DetectedSubmission into a NormalizedSubmission
  */
 export function normalize(detection: DetectedSubmission): NormalizedSubmission {
   logger.log("Normalizing submission", detection.rawTitle);
@@ -20,12 +18,12 @@ export function normalize(detection: DetectedSubmission): NormalizedSubmission {
     platform: detection.platform,
     url: detection.url,
     status: detection.status,
-    language: undefined, // To be filled in Phase 6
-    sourceCode: undefined, // To be filled in Phase 6
+    language: undefined,
+    sourceCode: undefined,
     detectedAt: detection.timestamp,
   };
 
-  logger.log("Submission normalized", normalized);
+  logger.log("Submission normalized", normalized.id);
 
   return normalized;
 }

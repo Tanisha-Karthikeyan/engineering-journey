@@ -1,0 +1,21 @@
+import { detectMock } from "./mock";
+import { PLATFORMS } from "@/constants";
+import type { DetectedSubmission } from "@/types";
+
+export type PlatformDetector = {
+  detect: (platform: string, url: string) => Promise<DetectedSubmission | null>;
+};
+
+const detectors: Record<string, PlatformDetector> = {
+  // For Phase 6A we keep a single mock detector for all platforms
+  [PLATFORMS.LEETCODE]: { detect: detectMock },
+  [PLATFORMS.CODEFORCES]: { detect: detectMock },
+  [PLATFORMS.HACKERRANK]: { detect: detectMock },
+  [PLATFORMS.GEEKSFORGEEKS]: { detect: detectMock },
+};
+
+export function getDetectorForPlatform(
+  platform: string,
+): PlatformDetector | null {
+  return detectors[platform] ?? null;
+}
