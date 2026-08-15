@@ -5,9 +5,26 @@ import type { AnyMessage } from "./protocol";
  */
 export function sendToServiceWorker(message: AnyMessage): Promise<any> {
   return new Promise((resolve, reject) => {
+    if (!chrome.runtime?.id) {
+      reject(
+        new Error(
+          "Extension context invalidated: stale content script after extension reload or rebuild.",
+        ),
+      );
+      return;
+    }
+
     chrome.runtime.sendMessage(message, (response) => {
       if (chrome.runtime.lastError) {
-        reject(new Error(chrome.runtime.lastError.message));
+        const runtimeError =
+          chrome.runtime.lastError.message ?? "Unknown runtime error";
+        reject(
+          new Error(
+            runtimeError.includes("Extension context invalidated")
+              ? "Extension context invalidated: stale content script after extension reload or rebuild."
+              : runtimeError,
+          ),
+        );
       } else {
         resolve(response);
       }
@@ -23,9 +40,26 @@ export function sendToContentScript(
   message: AnyMessage,
 ): Promise<any> {
   return new Promise((resolve, reject) => {
+    if (!chrome.runtime?.id) {
+      reject(
+        new Error(
+          "Extension context invalidated: stale service worker or content script after extension reload or rebuild.",
+        ),
+      );
+      return;
+    }
+
     chrome.tabs.sendMessage(tabId, message, (response) => {
       if (chrome.runtime.lastError) {
-        reject(new Error(chrome.runtime.lastError.message));
+        const runtimeError =
+          chrome.runtime.lastError.message ?? "Unknown runtime error";
+        reject(
+          new Error(
+            runtimeError.includes("Extension context invalidated")
+              ? "Extension context invalidated: stale service worker or content script after extension reload or rebuild."
+              : runtimeError,
+          ),
+        );
       } else {
         resolve(response);
       }

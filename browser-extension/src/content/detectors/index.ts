@@ -1,4 +1,5 @@
 import { detectMock } from "./mock";
+import { detectLeetCode } from "./leetcode";
 import { PLATFORMS } from "@/constants";
 import type { DetectedSubmission } from "@/types";
 
@@ -7,8 +8,9 @@ export type PlatformDetector = {
 };
 
 const detectors: Record<string, PlatformDetector> = {
-  // For Phase 6A we keep a single mock detector for all platforms
-  [PLATFORMS.LEETCODE]: { detect: detectMock },
+  // Phase 6B: Real LeetCode detection
+  [PLATFORMS.LEETCODE]: { detect: detectLeetCode },
+  // Phase 6A: Mock detectors for other platforms (to be replaced in future phases)
   [PLATFORMS.CODEFORCES]: { detect: detectMock },
   [PLATFORMS.HACKERRANK]: { detect: detectMock },
   [PLATFORMS.GEEKSFORGEEKS]: { detect: detectMock },

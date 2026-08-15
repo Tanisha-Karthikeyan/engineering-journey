@@ -14,6 +14,34 @@ import { normalize } from "@/shared/normalizer";
 
 const logger = createLogger("ServiceWorker");
 
+function getLeetCodeSubmissionId(url: string): string | null {
+  try {
+    const pathname = new URL(url).pathname;
+    const match = pathname.match(/^\/problems\/[^/]+\/submissions\/(\d+)\/?$/);
+    return match ? match[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+function getSubmissionFingerprint(
+  submission: Pick<
+    { platform: string; url: string; title: string },
+    "platform" | "url" | "title"
+  >,
+): string {
+  const platform = submission.platform.toLowerCase();
+
+  if (platform === "leetcode") {
+    const leetcodeSubmissionId = getLeetCodeSubmissionId(submission.url);
+    if (leetcodeSubmissionId) {
+      return `leetcode|submission:${leetcodeSubmissionId}`;
+    }
+  }
+
+  return `${submission.platform}|${submission.url}|${submission.title}`;
+}
+
 // Keep service worker alive by responding to keep-alive messages
 function setupKeepAlive() {
   setInterval(() => {
@@ -49,10 +77,10 @@ async function handleSubmissionDetected(
 
     const normalized = normalize(detection);
 
-    // Compute fingerprint for deduplication using the stored format
-    // Phase 6A: do NOT rely on detector-provided idempotencyKey for matching
-    // because StoredSubmission does not persist it. Use platform|url|title.
-    const fingerprint = `${normalized.platform}|${normalized.url}|${normalized.title}`;
+    // Use a stable fingerprint for LeetCode submission URLs so the same real submission
+    // cannot be saved twice even after 30 seconds or after restarting the extension.
+    // Keep the existing platform|url|title check as the fallback for other platforms.
+    const fingerprint = getSubmissionFingerprint(normalized);
 
     // Check recent submissions for duplicates
     const submissions = await extensionStorage.getSubmissions();
@@ -60,9 +88,18 @@ async function handleSubmissionDetected(
     const DUP_WINDOW_MS = 30_000; // 30s
 
     const isDuplicate = submissions.some((s) => {
-      const sFingerprint = `${s.platform}|${s.url}|${s.title}`;
+      const sFingerprint = getSubmissionFingerprint(s);
+      const sameFingerprint = sFingerprint === fingerprint;
+
+      if (normalized.platform.toLowerCase() === "leetcode") {
+        const stableId = getLeetCodeSubmissionId(normalized.url);
+        if (stableId) {
+          return sameFingerprint;
+        }
+      }
+
       const withinWindow = Math.abs(now - (s.detectedAt ?? 0)) < DUP_WINDOW_MS;
-      return sFingerprint === fingerprint && withinWindow;
+      return sameFingerprint && withinWindow;
     });
 
     if (isDuplicate) {
