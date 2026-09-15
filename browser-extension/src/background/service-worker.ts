@@ -1,5 +1,6 @@
 import { MESSAGE_TYPES } from "@/constants";
 import { extensionStorage } from "@/storage/extension-storage";
+import { syncService } from "@/services/sync-service";
 import type { StoredSubmission, DetectedSubmission } from "@/types";
 import type {
   AnyMessage,
@@ -117,6 +118,13 @@ async function handleSubmissionDetected(
 
     // Save to storage
     await extensionStorage.saveSubmission(submission);
+
+    // Sync to backend if autoSync is enabled
+    if (settings.autoSync) {
+      syncService.syncSubmissions().catch((err) => {
+        logger.error("Auto-sync failed after submission detection", err);
+      });
+    }
 
     // Notify popup (if open) of new submission
     notifyPopupOfUpdate();
@@ -265,6 +273,14 @@ async function initialize() {
 
     await extensionStorage.initialize();
     logger.log("Service worker initialized successfully");
+
+    // Trigger sync for any pending submissions on service worker startup
+    const settings = await extensionStorage.getSettings();
+    if (settings.autoSync) {
+      syncService.syncSubmissions().catch((err) => {
+        logger.error("Startup sync failed", err);
+      });
+    }
   } catch (error) {
     logger.error("Failed to initialize service worker", error);
   }

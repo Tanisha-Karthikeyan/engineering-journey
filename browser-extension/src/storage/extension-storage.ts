@@ -92,6 +92,30 @@ export class ExtensionStorage {
   }
 
   /**
+   * Update an existing submission in storage
+   */
+  async updateSubmission(
+    id: string,
+    updates: Partial<StoredSubmission>,
+  ): Promise<void> {
+    try {
+      const submissions = await this.getSubmissions();
+      const index = submissions.findIndex((s) => s.id === id);
+      if (index !== -1) {
+        submissions[index] = { ...submissions[index], ...updates };
+        await this.storageSet({
+          [STORAGE_KEYS.SUBMISSIONS]: submissions,
+        });
+        logger.log("Submission updated", id);
+      }
+    } catch (error) {
+      logger.error("Failed to update submission", error);
+      throw error;
+    }
+  }
+
+
+  /**
    * Clear all submissions
    */
   async clearSubmissions(): Promise<void> {
