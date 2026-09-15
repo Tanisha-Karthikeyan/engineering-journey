@@ -17,6 +17,13 @@ class SubmissionService {
   async getSubmissionByTitle(title: string) {
     return mockSubmissionRepository.getByTitle(title);
   }
+
+  async updateSubmissionRevision(
+    id: string,
+    updates: Parameters<typeof mockSubmissionRepository.updateRevision>[1],
+  ) {
+    return mockSubmissionRepository.updateRevision(id, updates);
+  }
 }
 
 export const submissionService = new SubmissionService();

@@ -54,6 +54,24 @@ class MockSubmissionRepository implements SubmissionRepository {
   async getAll(): Promise<Submission[]> {
     return mockDatabase.submissions;
   }
+
+  async updateRevision(
+    id: string,
+    updates: Partial<Submission>,
+  ): Promise<Submission> {
+    const index = mockDatabase.submissions.findIndex((s) => s.id === id);
+    if (index === -1) {
+      throw new Error(`Submission with id ${id} not found`);
+    }
+
+    const updated = {
+      ...mockDatabase.submissions[index],
+      ...updates,
+    };
+
+    mockDatabase.submissions[index] = updated;
+    return updated;
+  }
 }
 
 export const mockSubmissionRepository = new MockSubmissionRepository();

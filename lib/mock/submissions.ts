@@ -24,6 +24,11 @@ export const MOCK_SUBMISSIONS: Submission[] = [
     createdAt: 1773550000000,
     githubCommitUrl:
       "https://github.com/example-user/leetcode-solutions/commit/a1b2c3d4e5f6",
+    revisionStatus: "Scheduled",
+    nextReviewDate: 1773600000000,
+    lastReviewedAt: 1773550000000,
+    confidenceLevel: "Medium",
+    reviewCount: 1,
   },
   {
     id: "sub_2",
@@ -47,6 +52,11 @@ export const MOCK_SUBMISSIONS: Submission[] = [
     createdAt: 1773500000000,
     githubCommitUrl:
       "https://github.com/example-user/dsa-archive/commit/7f8e9d0a1b2c",
+    revisionStatus: "Completed",
+    nextReviewDate: 1774000000000,
+    lastReviewedAt: 1773500000000,
+    confidenceLevel: "High",
+    reviewCount: 3,
   },
   {
     id: "sub_3",
@@ -68,6 +78,7 @@ export const MOCK_SUBMISSIONS: Submission[] = [
 }`,
     detectedAt: 1773400000000,
     createdAt: 1773400000000,
-    // Intentionally no githubCommitUrl to test empty state
+    revisionStatus: "Not Started",
+    reviewCount: 0,
   },
 ];

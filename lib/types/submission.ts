@@ -1,3 +1,6 @@
+export type RevisionStatus = "Not Started" | "Scheduled" | "Completed";
+export type ConfidenceLevel = "Low" | "Medium" | "High";
+
 export interface Submission {
   id: string;
   externalId: string;
@@ -10,6 +13,11 @@ export interface Submission {
   detectedAt: number;
   createdAt: number;
   githubCommitUrl?: string;
+  revisionStatus?: RevisionStatus;
+  nextReviewDate?: number;
+  lastReviewedAt?: number;
+  confidenceLevel?: ConfidenceLevel;
+  reviewCount?: number;
 }
 
 export type ExtensionSubmissionPayload = {

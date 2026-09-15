@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, GitBranch, RotateCcw } from "lucide-react";
+import { ArrowLeft, ExternalLink, GitBranch } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { NotesCard } from "@/components/problems/notes-card";
+import { RevisionCard } from "@/components/problems/revision-card";
 import type { Problem, Submission } from "@/lib/types";
 
 type ProblemWorkspaceProps = {
@@ -168,20 +169,7 @@ export function ProblemWorkspace({
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <RotateCcw className="h-4 w-4" />
-                Revision
-              </CardTitle>
-            </CardHeader>
-
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Revision scheduling arrives with the Learning Engine.
-              </p>
-            </CardContent>
-          </Card>
+          <RevisionCard submission={submission} />
         </div>
       </div>
     </div>

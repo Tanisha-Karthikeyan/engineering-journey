@@ -10,4 +10,5 @@ export interface SubmissionRepository {
   getByTitle(title: string): Promise<Submission | null>;
   create(payload: ExtensionSubmissionPayload): Promise<CreateSubmissionResult>;
   getAll(): Promise<Submission[]>;
+  updateRevision(id: string, updates: Partial<Submission>): Promise<Submission>;
 }
