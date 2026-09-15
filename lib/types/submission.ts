@@ -9,6 +9,7 @@ export interface Submission {
   sourceCode?: string;
   detectedAt: number;
   createdAt: number;
+  githubCommitUrl?: string;
 }
 
 export type ExtensionSubmissionPayload = {

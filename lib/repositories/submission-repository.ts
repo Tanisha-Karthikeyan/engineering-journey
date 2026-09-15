@@ -7,6 +7,7 @@ export interface CreateSubmissionResult {
 
 export interface SubmissionRepository {
   getByExternalId(externalId: string): Promise<Submission | null>;
+  getByTitle(title: string): Promise<Submission | null>;
   create(payload: ExtensionSubmissionPayload): Promise<CreateSubmissionResult>;
   getAll(): Promise<Submission[]>;
 }

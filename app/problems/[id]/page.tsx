@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { ProblemWorkspace } from "@/components/problems/problem-workspace";
-import { problemService } from "@/lib/services";
+import { problemService, submissionService } from "@/lib/services";
 
 type ProblemWorkspacePageProps = {
   params: Promise<{
@@ -20,9 +20,13 @@ export default async function ProblemWorkspacePage({
     notFound();
   }
 
+  const submission = await submissionService.getSubmissionByTitle(
+    problem.title,
+  );
+
   return (
     <section className="space-y-6">
-      <ProblemWorkspace problem={problem} />
+      <ProblemWorkspace problem={problem} submission={submission} />
     </section>
   );
 }

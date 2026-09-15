@@ -13,6 +13,10 @@ class SubmissionService {
   async getSubmissionByExternalId(externalId: string) {
     return mockSubmissionRepository.getByExternalId(externalId);
   }
+
+  async getSubmissionByTitle(title: string) {
+    return mockSubmissionRepository.getByTitle(title);
+  }
 }
 
 export const submissionService = new SubmissionService();

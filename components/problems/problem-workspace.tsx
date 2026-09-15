@@ -10,10 +10,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { NotesCard } from "@/components/problems/notes-card";
-import type { Problem } from "@/lib/types";
+import type { Problem, Submission } from "@/lib/types";
 
 type ProblemWorkspaceProps = {
   problem: Problem;
+  submission?: Submission | null;
 };
 
 function getDifficultyClasses(difficulty: Problem["difficulty"]) {
@@ -29,7 +30,10 @@ function getDifficultyClasses(difficulty: Problem["difficulty"]) {
   }
 }
 
-export function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
+export function ProblemWorkspace({
+  problem,
+  submission,
+}: ProblemWorkspaceProps) {
   return (
     <div className="space-y-6">
       <Button
@@ -137,10 +141,30 @@ export function ProblemWorkspace({ problem }: ProblemWorkspaceProps) {
               </CardTitle>
             </CardHeader>
 
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Commit tracking arrives with GitHub Integration.
-              </p>
+            <CardContent className="space-y-2">
+              {submission?.githubCommitUrl ? (
+                <div className="space-y-1">
+                  <a
+                    href={submission.githubCommitUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    View Commit
+                  </a>
+                  {submission.detectedAt ? (
+                    <p className="text-xs text-muted-foreground">
+                      Captured on{" "}
+                      {new Date(submission.detectedAt).toLocaleDateString()}
+                    </p>
+                  ) : null}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  No GitHub commit linked yet.
+                </p>
+              )}
             </CardContent>
           </Card>
 

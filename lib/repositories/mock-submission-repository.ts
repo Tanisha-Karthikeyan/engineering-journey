@@ -14,6 +14,17 @@ class MockSubmissionRepository implements SubmissionRepository {
     );
   }
 
+  async getByTitle(title: string): Promise<Submission | null> {
+    const matches = mockDatabase.submissions.filter(
+      (submission) =>
+        submission.title.trim().toLowerCase() === title.trim().toLowerCase(),
+    );
+    if (matches.length === 0) {
+      return null;
+    }
+    return matches.slice().sort((a, b) => b.detectedAt - a.detectedAt)[0];
+  }
+
   async create(
     payload: ExtensionSubmissionPayload,
   ): Promise<CreateSubmissionResult> {
