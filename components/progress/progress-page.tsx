@@ -1,18 +1,25 @@
 "use client";
 
-import { CheckCircle2, ListTodo, TrendingUp } from "lucide-react";
+import { Award, Flame, RotateCcw, TrendingUp } from "lucide-react";
 
 import { BreakdownBars } from "@/components/progress/breakdown-bars";
+import { RevisionQueueCard } from "@/components/progress/revision-queue-card";
+import { TopicMasteryCard } from "@/components/progress/topic-mastery-card";
+import { WeakTopicsCard } from "@/components/progress/weak-topics-card";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { StatisticCard } from "@/components/dashboard/statistic-card";
 import { PROBLEM_DIFFICULTIES, PROBLEM_PLATFORMS } from "@/lib/constants/problem";
-import { useProblems } from "@/hooks";
+import { useAnalytics, useProblems } from "@/hooks";
 
 export function ProgressPage() {
-  const { problems, loading, error } = useProblems();
+  const { problems, loading: problemsLoading, error: problemsError } = useProblems();
+  const { analytics, loading: analyticsLoading, error: analyticsError } = useAnalytics();
+
+  const loading = problemsLoading || analyticsLoading;
+  const error = problemsError || analyticsError;
 
   if (loading) {
-    return <p className="text-muted-foreground">Loading progress...</p>;
+    return <p className="text-muted-foreground">Loading progress & analytics...</p>;
   }
 
   if (error) {
@@ -65,12 +72,11 @@ export function ProgressPage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Progress</h1>
         <p className="mt-2 text-muted-foreground">
-          Your coding progress and performance, broken down by difficulty,
-          platform, and topic.
+          Your coding progress, revision schedules, and topic mastery powered by the Learning Engine.
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatisticCard
           title="Overall Completion"
           value={`${percentage}%`}
@@ -79,19 +85,38 @@ export function ProgressPage() {
         />
 
         <StatisticCard
-          title="Solved"
-          value={solved}
-          description="Problems completed"
-          icon={CheckCircle2}
+          title="Mastery Score"
+          value={`${analytics?.overview.overallMasteryScore ?? 0}%`}
+          description="Project-defined learning score"
+          icon={Award}
         />
 
         <StatisticCard
-          title="In Progress"
-          value={inProgress}
-          description="Problems still open"
-          icon={ListTodo}
+          title="Active Streak"
+          value={`${analytics?.activity.currentStreak ?? 0} ${analytics?.activity.currentStreak === 1 ? "day" : "days"}`}
+          description={`Longest: ${analytics?.activity.longestStreak ?? 0} days`}
+          icon={Flame}
+        />
+
+        <StatisticCard
+          title="Due Revisions"
+          value={(analytics?.revisions.overdueCount ?? 0) + (analytics?.revisions.scheduledCount ?? 0)}
+          description={`${analytics?.revisions.overdueCount ?? 0} overdue review${analytics?.revisions.overdueCount === 1 ? "" : "s"}`}
+          icon={RotateCcw}
         />
       </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <WeakTopicsCard weakTopics={analytics?.topics.weakTopics ?? []} />
+        <RevisionQueueCard
+          queue={analytics?.revisions.queue ?? []}
+          overdueCount={analytics?.revisions.overdueCount ?? 0}
+          scheduledCount={analytics?.revisions.scheduledCount ?? 0}
+          completedCount={analytics?.revisions.completedCount ?? 0}
+        />
+      </div>
+
+      <TopicMasteryCard topics={analytics?.topics.mastery ?? []} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

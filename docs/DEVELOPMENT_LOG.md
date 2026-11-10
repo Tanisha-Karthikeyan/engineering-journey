@@ -4,6 +4,37 @@ This file is updated after each completed milestone with what shipped, what chan
 
 ---
 
+## Milestone: Phase 9.2 — Learning Engine Analytics & Weak Topic Detection
+
+**Status:** Complete
+
+### Features completed
+- **Weak Topics Detection**: Dynamically identifies topics requiring attention based on completed problems with Low confidence or overdue revisions (`revisionStatus === "Scheduled"` and `nextReviewDate <= now`).
+- **Topic Mastery**: Computes project-defined mastery scores (0–100%) weighting problem completion and user review confidence ratings without duplicate counting (strict composite `${normalizedTitle}::${normalizedPlatform}` matching).
+- **Revision Queue**: Surfaces overdue and upcoming scheduled reviews in priority order, with status badges and links to problem workspaces.
+- **Activity & Streak Engine**: Computes local calendar streaks and 14-day activity histories utilizing verified `detectedAt` submission timestamps and `lastReviewedAt` revision timestamps.
+- **Progress Page Integration**: Enriched `/progress` with top statistic cards (Completion, Mastery Score, Active Streak, Due Revisions), `WeakTopicsCard`, `RevisionQueueCard`, and `TopicMasteryCard`.
+- **Concurrency & Lifecycle Safe Hook**: `useAnalytics()` incorporates `isMountedRef` and `requestIdRef` protections against unmounted component updates and out-of-order responses.
+
+### Files changed
+- `lib/types/analytics.ts` — new (`LearningAnalytics`, `TopicMastery`, `WeakTopicSummary`, `RevisionQueueItem`, `DailyActivity`)
+- `lib/types/index.ts` — re-export analytics types
+- `lib/services/analytics-service.ts` — new (`analyticsService` on-demand computation engine)
+- `lib/services/index.ts` — re-export `analyticsService`
+- `hooks/use-analytics.ts` — new (`useAnalytics` hook)
+- `hooks/index.ts` — re-export `useAnalytics`
+- `components/progress/weak-topics-card.tsx` — new
+- `components/progress/revision-queue-card.tsx` — new
+- `components/progress/topic-mastery-card.tsx` — new
+- `components/progress/progress-page.tsx` — integrated analytics cards
+
+### Architectural decisions
+- **On-Demand Computation**: No analytics state or duplicated tables are persisted. Everything is calculated in-memory on demand from underlying problems and submissions.
+- **Strict Canonical Joins**: Problems connect to submissions strictly by normalized title and platform, taking the latest valid timestamp (`detectedAt`).
+- **Project-Defined Metric**: Topic and overall mastery scores are explicitly documented and rendered as project-defined heuristics rather than cognitive retention claims.
+
+---
+
 ## Milestone: Editable Notes, Progress Analytics, Settings (Phase 4 close-out + Phase 3 follow-ups)
 
 **Status:** Complete
